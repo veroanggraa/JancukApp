@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase config (contains this project's API key) — each dev/environment
+# supplies their own; never commit a real one.
+app/google-services.json
