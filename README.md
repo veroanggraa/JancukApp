@@ -4,6 +4,12 @@
 
 J.A.N.C.U.K. helps conference attendees compare ride-hailing fares to the venue, capture and recall session notes from photographed slides, and submit event feedback — all through a single conversational interface, with no WebView involved anywhere in the stack.
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="31%" alt="Home screen" />
+  <img src="docs/screenshots/a2ui-greeting.png" width="31%" alt="A2UI greeting card with quick actions" />
+  <img src="docs/screenshots/session-note.png" width="31%" alt="Session note captured from a slide photo" />
+</p>
+
 ## What it demonstrates
 
 Two agentic capabilities of modern Android, side by side:
