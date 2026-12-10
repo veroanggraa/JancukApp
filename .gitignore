@@ -13,3 +13,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase config (contains this project's API key) — each dev/environment
+# supplies their own; never commit a real one.
+app/google-services.json
+
+# Talk/demo recordings — large binaries that would bloat repo history;
+# share these separately (e.g. a GitHub Release) instead of committing.
+talk-assets/*.mp4
+talk-assets/*.MP4
+talk-assets/*.mov
+talk-assets/*.MOV
