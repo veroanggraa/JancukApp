@@ -13,6 +13,7 @@ import dev.veroanggra.jancukapp.data.repository.FeedbackRepositoryImpl
 import dev.veroanggra.jancukapp.data.repository.HybridAgentRepositoryImpl
 import dev.veroanggra.jancukapp.data.repository.NoteRepositoryImpl
 import dev.veroanggra.jancukapp.data.repository.RideRepositoryImpl
+import dev.veroanggra.jancukapp.demo.DemoScript
 import dev.veroanggra.jancukapp.domain.repository.AgentRepository
 import dev.veroanggra.jancukapp.domain.repository.DynamicFormRepository
 import dev.veroanggra.jancukapp.domain.repository.FeedbackRepository
@@ -54,7 +55,8 @@ val appModule = module {
     // its kdoc. The AgentRepository binding is the hybrid router, not the
     // cloud implementation directly.
     factory { AgentRepositoryImpl(get(), get(), get(), get(), get(), get(), get()) }
-    factory<AgentRepository> { HybridAgentRepositoryImpl(get(), get()) }
+    factory { DemoScript(get(), get()) }
+    factory<AgentRepository> { HybridAgentRepositoryImpl(get(), get(), get()) }
 
     // Use cases.
     factory { GetRideEstimateUseCase(get()) }

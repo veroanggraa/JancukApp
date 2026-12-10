@@ -1,7 +1,10 @@
 package dev.veroanggra.jancukapp.ui.home
 
+import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,14 +37,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.veroanggra.jancukapp.demo.DemoModeController
 import dev.veroanggra.jancukapp.ui.theme.AssistantCardGradientBrush
 import dev.veroanggra.jancukapp.ui.theme.AvatarGradientBrush
 import dev.veroanggra.jancukapp.ui.theme.BrandSurfaceIconCircle
@@ -137,6 +144,8 @@ fun HomeScreen(
 
 @Composable
 private fun HomeHeader(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val demoModeOn by DemoModeController.enabled.collectAsState()
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         AvatarBadge(size = 44.dp)
         Spacer(modifier = Modifier.width(12.dp))
@@ -152,9 +161,23 @@ private fun HomeHeader(modifier: Modifier = Modifier) {
         IconButton(onClick = { }) {
             Icon(Icons.Outlined.Notifications, contentDescription = "Notifikasi", tint = BrandTextPrimary)
         }
-        IconCircleButton(icon = Icons.Outlined.Menu, contentDescription = "Menu", onClick = { })
+        // Long press is deliberately the only way in: a stage demo's safety
+        // switch shouldn't be one accidental tap away for the audience.
+        IconCircleButton(
+            icon = Icons.Outlined.Menu,
+            contentDescription = "Menu",
+            tint = if (demoModeOn) BrandDemoModeTint else BrandTextPrimary,
+            onClick = { },
+            onLongClick = {
+                val nowOn = DemoModeController.toggle()
+                val message = if (nowOn) "Demo Mode: ON" else "Demo Mode: OFF"
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
+        )
     }
 }
+
+private val BrandDemoModeTint = Color(0xFF8C4FFF)
 
 @Composable
 internal fun AvatarBadge(size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
@@ -174,22 +197,25 @@ internal fun AvatarBadge(size: androidx.compose.ui.unit.Dp, modifier: Modifier =
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun IconCircleButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     contentDescription: String?,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tint: Color = BrandTextPrimary,
+    onLongClick: (() -> Unit)? = null
 ) {
     Box(
         modifier = modifier
             .size(38.dp)
             .clip(CircleShape)
             .background(BrandSurfaceIconCircle)
-            .clickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = BrandTextPrimary, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(18.dp))
     }
 }
 
