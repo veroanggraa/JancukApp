@@ -3,6 +3,8 @@ package dev.veroanggra.jancukapp.data.repository
 import android.graphics.Bitmap
 import android.util.Log
 import dev.veroanggra.jancukapp.data.ondevice.OnDeviceAgentDataSource
+import dev.veroanggra.jancukapp.demo.DemoModeController
+import dev.veroanggra.jancukapp.demo.DemoScript
 import dev.veroanggra.jancukapp.domain.model.AgentReply
 import dev.veroanggra.jancukapp.domain.repository.AgentRepository
 
@@ -16,15 +18,24 @@ private const val TAG = "HybridAgentRepository"
  * any other on-device failure. Once it fails once in a session, we stop
  * retrying on-device (no point paying its latency every turn on a device
  * that clearly can't run it).
+ *
+ * When [DemoModeController] is on, [DemoScript] gets first refusal on every
+ * message — a rehearsed stage demo shouldn't be able to fail to a Wi-Fi
+ * hiccup or an emulator's AICore ineligibility. Anything outside its script
+ * (null) falls through to the real agent, same as Demo Mode being off.
  */
 class HybridAgentRepositoryImpl(
     private val onDeviceDataSource: OnDeviceAgentDataSource,
-    private val cloudFallback: AgentRepositoryImpl
+    private val cloudFallback: AgentRepositoryImpl,
+    private val demoScript: DemoScript
 ) : AgentRepository {
 
     private var onDeviceUsable = true
 
     override suspend fun sendMessage(text: String, image: Bitmap?): AgentReply {
+        if (DemoModeController.enabled.value) {
+            demoScript.match(text)?.let { return it }
+        }
         if (onDeviceUsable) {
             try {
                 return onDeviceDataSource.sendMessage(text, image)

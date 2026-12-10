@@ -84,6 +84,12 @@ app/src/main/java/dev/veroanggra/jancukapp/
 3. On first debug run, grab the App Check debug token Logcat prints (search for `DebugAppCheckProvider`) and register it in the Firebase console under *App Check → this app → Manage debug tokens*.
 4. Run on an emulator or device. On-device inference (AICore/Gemini Nano) only works on supported physical hardware; an emulator will always fall back to the cloud path, which is expected.
 
+## Demo Mode
+
+Neither AICore nor a conference Wi-Fi network is something a presenter controls mid-talk. **Demo Mode** (`demo/`) is a safety switch for exactly that: long-press the home screen's menu icon (top right) to toggle it — undiscoverable to an audience, with a one-line `Demo Mode: ON/OFF` toast as the only feedback.
+
+While on, every chat message is checked against `DemoScript`'s small set of rehearsed triggers (greeting, "catat/rangkum" a slide, asking what a term means, adding that explanation to notes, listing all notes, and a one-sentence bulk feedback across several sessions) before either real agent path is touched. A match returns an instant, zero-network `AgentReply`; anything else falls through to the real on-device/cloud agent, same as with Demo Mode off. Session notes still read/write the real local database, so that part of the story — including a note that looks "handed off" from the Gemini app ahead of time — stays genuinely consistent.
+
 ## Known limitations
 
 - `GoogleFormRemoteDataSource` ships with a placeholder form ID (`REPLACE_WITH_REAL_FORM_ID`) — swap in your own event's Google Form details before relying on `submitEventFeedback` end-to-end.
